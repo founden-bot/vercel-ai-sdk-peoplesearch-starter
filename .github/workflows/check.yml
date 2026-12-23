@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm install --no-save --legacy-peer-deps peoplesearch@latest ai@${{ matrix.ai }} zod
+      - run: npm install --save-dev --no-package-lock peoplesearch@latest ai@${{ matrix.ai }} zod
       - run: npm test
   app:
     runs-on: ubuntu-latest
