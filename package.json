@@ -1,20 +1,24 @@
 {
   "name": "vercel-ai-sdk-peoplesearch-starter",
-  "version": "1.0.0",
-  "type": "module",
-  "description": "Next.js App Router + Vercel AI SDK starter wiring streaming chat tool-calling and Streamable-HTTP MCP to PeopleSearch.im.",
+  "version": "3.0.0",
+  "private": true,
+  "description": "A Next.js chat that finds people and their work emails with the AI SDK, and asks before it spends credits.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node --test test/tools.test.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "ai": "^4.3.0",
-    "@ai-sdk/openai": "^1.3.0",
-    "next": "^15.3.0",
-    "peoplesearch": "^1.0.2",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zod": "^3.24.0"
+    "@ai-sdk/react": "^4.0.214",
+    "ai": "^7.1.18",
+    "next": "^16.5.3",
+    "peoplesearch-ai-sdk": "^2.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.0"
   }
 }

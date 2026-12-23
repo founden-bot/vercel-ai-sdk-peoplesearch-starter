@@ -1,0 +1,58 @@
+{
+  "name": "peoplesearch-ai-sdk",
+  "version": "2.0.0",
+  "description": "People search and work emails as AI SDK tools: find people in plain words, open a profile, find and check a work email, look up a company.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "peoplesearch": "^1.3.1"
+  },
+  "peerDependencies": {
+    "ai": ">=5.0.0"
+  },
+  "keywords": [
+    "ai-sdk",
+    "vercel-ai-sdk",
+    "ai",
+    "tools",
+    "agent",
+    "people-search",
+    "email-finder",
+    "email-verification",
+    "enrichment",
+    "recruiting",
+    "sales",
+    "ats",
+    "crm"
+  ],
+  "homepage": "https://peoplesearch.im/developers/cookbooks/vercel-ai-sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/founden-bot/vercel-ai-sdk-peoplesearch-starter.git",
+    "directory": "package"
+  },
+  "bugs": {
+    "url": "https://peoplesearch.im/support"
+  },
+  "license": "MIT"
+}
