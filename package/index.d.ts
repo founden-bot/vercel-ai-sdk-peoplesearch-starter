@@ -58,9 +58,27 @@ export interface CompaniesPage {
 
 type Found<T> = ({ ok: true; found: true } & T) | NotFound | Refused;
 
+export interface CompanyPeopleBatch {
+  ok: true;
+  results: { company: string | null; state: string | null; note?: string; people: FoundPerson[] }[];
+  left?: string[];
+  stopped?: string;
+  message?: string;
+}
+
+export interface HiringManagerPreview {
+  person?: string;
+  name: string | null;
+  title: string | null;
+  company: string | null;
+  location: string | null;
+}
+
 export interface PeopleSearchTools {
   [name: string]: Tool<any, any>;
-  searchPeople: Tool<{ query: string; limit?: number }, PeoplePage | Refused>;
+  searchPeople: Tool<{ query: string; limit?: number; payPastFree?: boolean }, PeoplePage | Refused>;
+  findPeopleAtCompanies: Tool<{ companies: string[]; who?: string; perCompany?: number; withEmail?: boolean }, CompanyPeopleBatch | Refused>;
+  findHiringManager: Tool<{ job?: string; company?: string; site?: string; place?: string; post?: string }, Found<{ person: HiringManagerPreview; message?: string }>>;
   openPerson: Tool<{ person: string; withEmail?: boolean }, { ok: true; person: FoundPerson } | Refused>;
   findWorkEmail: Tool<{ firstName: string; lastName: string; company: string }, Found<{ email: string | null; certainty: string | null }>>;
   findEmailFromLinkedIn: Tool<{ url: string }, Found<{ email: string | null; certainty: string | null; person: FoundPerson }>>;
