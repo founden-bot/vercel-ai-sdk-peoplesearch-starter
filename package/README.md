@@ -28,7 +28,9 @@ const { text } = await generateText({
 
 | Tool | What it does | Credits |
 | --- | --- | --- |
-| `searchPeople` | Finds professionals in plain words: the total, and a page with masked names | free |
+| `searchPeople` | Finds professionals in plain words: the total, and a page with masked names (`payPastFree: true` spends 1 credit past the free daily cap) | free |
+| `findPeopleAtCompanies` | Finds the same role across up to 25 companies in one call, with optional verified work emails (0 credits for empty companies) | 1 per person, plus 1 per email |
+| `findHiringManager` | Finds the likely hiring manager from a job posting URL or role + company, returning a preview code for `openPerson` | free |
 | `openPerson` | Full name, company, LinkedIn profile, and the work email when asked | 1, plus 1 for an email |
 | `findWorkEmail` | A work email from a name and employer | 2 |
 | `findEmailFromLinkedIn` | A work email from a LinkedIn profile address | 3 |
