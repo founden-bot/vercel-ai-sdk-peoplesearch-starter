@@ -59,7 +59,7 @@ test("a run searches, then opens the person by the short code", async () => {
   assert.match(calls[0].headers["User-Agent"], /^peoplesearch-ai-sdk\//);
   assert.deepEqual(calls[1].body, { token: "s".repeat(4000), withEmail: true });
   const schema = offered().find((t) => t.name === "searchPeople").inputSchema;
-  assert.deepEqual([schema.required, Object.keys(schema.properties)], [["query"], ["query", "limit"]], "the model is told what to send");
+  assert.deepEqual([schema.required, Object.keys(schema.properties)], [["query"], ["query", "limit", "payPastFree"]], "the model is told what to send");
 });
 
 test("a code from an earlier request goes to the API as it is", async () => {
@@ -93,10 +93,28 @@ test("a refusal is an answer the model can explain", async () => {
 
 test("only what spends credits waits for a yes, and only when asked to", async () => {
   const paid = Object.entries({ ...peopleSearchTools({ approvePaid: true }), ...companyTools({ approvePaid: true }) }).filter(([, t]) => t.needsApproval).map(([n]) => n);
-  assert.deepEqual(paid.sort(), ["companyIntel", "companyJobs", "findEmailFromLinkedIn", "findWorkEmail", "lookupLinkedInProfile", "openPerson", "techStack", "verifyEmail", "websiteContacts", "whoOwnsEmail"]);
+  assert.deepEqual(paid.sort(), ["companyIntel", "companyJobs", "findEmailFromLinkedIn", "findPeopleAtCompanies", "findWorkEmail", "lookupLinkedInProfile", "openPerson", "techStack", "verifyEmail", "websiteContacts", "whoOwnsEmail"]);
   assert.ok(Object.values(peopleSearchTools()).every((t) => !("needsApproval" in t)));
   assert.deepEqual([...PAID_TOOLS].sort(), paid, "the list says the same");
-  assert.deepEqual(askBeforeSpending({ searchPeople: 1, openPerson: 1 }), { openPerson: "user-approval" });
+  assert.deepEqual(askBeforeSpending({ searchPeople: 1, openPerson: 1, findPeopleAtCompanies: 1 }), { openPerson: "user-approval", findPeopleAtCompanies: "user-approval" });
+});
+
+test("findPeopleAtCompanies batches up to 25 companies and findHiringManager previews free", async () => {
+  const { calls, fetch } = api({
+    "/api/v1/companies/people": [200, { ok: true, results: [{ company: "stripe.com", state: "found", people: [{ id: "p9", profile: { name: "Sam Lee", title: "VP Sales", company: "Stripe", email: "sam@stripe.com", emailStatus: "found" } }] }] }],
+    "/api/v1/hiring-manager": [200, { ok: true, found: true, person: { key: KEY, token: "t".repeat(120), maskedName: "Sam L.", title: "VP Engineering", company: "Linear", location: "San Francisco" } }],
+  });
+  const tools = peopleSearchTools({ apiKey: "k", fetch });
+  const batch = await tools.findPeopleAtCompanies.execute({ companies: ["stripe.com"], who: "VP Sales", perCompany: 2, withEmail: true }, {});
+  assert.equal(batch.ok, true);
+  assert.equal(batch.results[0].people[0].email, "sam@stripe.com");
+  assert.deepEqual(calls[0].body, { companies: ["stripe.com"], who: "VP Sales", perCompany: 2, withEmail: true });
+
+  const hm = await tools.findHiringManager.execute({ job: "Staff Engineer", company: "Linear", site: "linear.app" }, {});
+  assert.equal(hm.ok, true);
+  assert.equal(hm.found, true);
+  assert.equal(hm.person.person, KEY);
+  assert.deepEqual(calls[1].body, { job: "Staff Engineer", company: "Linear", site: "linear.app" });
 });
 
 test("with approval on, a paid call is held until the user answers", { skip: !(mock.MockLanguageModelV4 || mock.MockLanguageModelV3) }, async () => {
