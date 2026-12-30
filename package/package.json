@@ -1,6 +1,6 @@
 {
   "name": "peoplesearch-ai-sdk",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "People search and work emails as AI SDK tools: find people in plain words, open a profile, find and check a work email, look up a company.",
   "type": "module",
   "main": "./index.mjs",
@@ -25,7 +25,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "peoplesearch": "^1.3.1"
+    "peoplesearch": "^1.8.0"
   },
   "peerDependencies": {
     "ai": ">=5.0.0"
