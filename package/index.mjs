@@ -11,7 +11,7 @@
 import { jsonSchema, tool } from "ai";
 import { PeopleSearchClient, PeopleSearchError } from "peoplesearch";
 
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 
 const object = (properties, required = Object.keys(properties)) =>
   jsonSchema({ type: "object", properties, required, additionalProperties: false });
@@ -95,10 +95,19 @@ export function peopleSearchTools(options = {}) {
 
   return {
     searchPeople: make({
-      description: "Search professionals in plain words. Free. Returns how many people match and a page of them with a masked name, title, industry, company size and place. Open one with openPerson.",
-      inputSchema: object({ query: text(SEARCHED), limit: { type: "integer", minimum: 1, maximum: 25, description: "How many to show. 10 when left out." } }, ["query"]),
-      run: async ({ query, limit }) => {
-        const res = await client._request("POST", "/api/v1/search", { body: { entity: "people", query, limit: limit ?? 10, shortTokens: true } });
+      description: "Search professionals in plain words. Free. Returns how many people match and a page of them with a masked name, title, industry, company size and place. Open one with openPerson. Pass payPastFree: true to spend 1 credit once the daily free search allowance is used up.",
+      inputSchema: object(
+        {
+          query: text(SEARCHED),
+          limit: { type: "integer", minimum: 1, maximum: 25, description: "How many to show. 10 when left out." },
+          payPastFree: { type: "boolean", description: "Spend 1 credit to run this search once the daily free search allowance is used up." },
+        },
+        ["query"],
+      ),
+      run: async ({ query, limit, payPastFree }) => {
+        const body = { entity: "people", query, limit: limit ?? 10, shortTokens: true };
+        if (typeof payPastFree === "boolean") body.payPastFree = payPastFree;
+        const res = await client._request("POST", "/api/v1/search", { body });
         return {
           ok: true,
           total: res.total ?? 0,
@@ -106,6 +115,79 @@ export function peopleSearchTools(options = {}) {
           // What was asked and nobody matched, so it was left out: the user should hear it.
           ...(res.relaxed?.length ? { widened: res.relaxed } : {}),
           ...(res.broadened ? { broadenedRole: res.broadened } : {}),
+          ...(res.message ? { message: res.message } : {}),
+        };
+      },
+    }),
+
+    findPeopleAtCompanies: make({
+      paid: true,
+      description: "Find the same role across up to 25 companies in one call (domains, LinkedIn company URLs, or names), with optional live-verified work emails. Costs 1 credit per person unlocked plus 1 per verified email found; companies with no match cost 0 credits.",
+      inputSchema: object(
+        {
+          companies: {
+            type: "array",
+            items: { type: "string" },
+            minItems: 1,
+            maxItems: 25,
+            description: "Up to 25 company websites (e.g. 'stripe.com'), LinkedIn company URLs, or company names.",
+          },
+          who: text("Role to find at each company, in plain words (e.g. 'VP Sales' or 'Head of Engineering')."),
+          perCompany: { type: "integer", minimum: 1, maximum: 10, description: "People to unlock per company (default 2)." },
+          withEmail: { type: "boolean", description: "Also find each person's live-verified work email (default true)." },
+        },
+        ["companies"],
+      ),
+      run: async ({ companies, who, perCompany, withEmail }) => {
+        const res = await client.peopleAtCompanies(companies, {
+          who,
+          perCompany: perCompany ?? 2,
+          withEmail: withEmail !== false,
+        });
+        return {
+          ok: true,
+          results: (res.results ?? []).map((r) => ({
+            company: r.company ?? null,
+            state: r.state ?? null,
+            ...(r.note ? { note: r.note } : {}),
+            people: (r.people ?? []).map((item) => person(item.profile ?? {}, item.id)),
+          })),
+          ...(res.left?.length ? { left: res.left } : {}),
+          ...(res.stopped ? { stopped: res.stopped } : {}),
+          ...(res.message ? { message: res.message } : {}),
+        };
+      },
+    }),
+
+    findHiringManager: make({
+      description: "Find the likely hiring manager for a job posting URL or role + company. Free preview returning matched hiring manager details and a person code you can unlock with openPerson.",
+      inputSchema: object(
+        {
+          job: text("Job title or role being hired (e.g. 'Staff Backend Engineer')."),
+          company: text("Company name (e.g. 'Linear')."),
+          site: text("Company website domain (e.g. 'linear.app')."),
+          place: text("Job location (e.g. 'San Francisco' or 'Remote')."),
+          post: text("Direct URL to the job posting."),
+        },
+        [],
+      ),
+      run: async ({ job, company, site, place, post }) => {
+        const res = await client.findHiringManager({ job, company, site, place, post });
+        const p = res.person;
+        if (!res.found || !p) {
+          return { ok: true, found: false, message: res.message ?? "No likely hiring manager found, and nothing was charged." };
+        }
+        const code = p.key && p.token ? ref({ key: p.key, token: p.token }) : (p.token ?? null);
+        return {
+          ok: true,
+          found: true,
+          person: {
+            ...(code ? { person: code } : {}),
+            name: p.maskedName ?? p.name ?? null,
+            title: p.title ?? null,
+            company: p.company ?? null,
+            location: p.location ?? null,
+          },
           ...(res.message ? { message: res.message } : {}),
         };
       },
@@ -189,7 +271,7 @@ export function companyTools(options = {}) {
 
 /** The tools that spend credits when they find something. */
 export const PAID_TOOLS = Object.freeze([
-  "openPerson", "findWorkEmail", "findEmailFromLinkedIn", "lookupLinkedInProfile", "whoOwnsEmail", "verifyEmail",
+  "openPerson", "findPeopleAtCompanies", "findWorkEmail", "findEmailFromLinkedIn", "lookupLinkedInProfile", "whoOwnsEmail", "verifyEmail",
   "companyIntel", "websiteContacts", "techStack", "companyJobs",
 ]);
 
