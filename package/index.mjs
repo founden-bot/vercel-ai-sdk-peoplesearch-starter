@@ -11,7 +11,7 @@
 import { jsonSchema, tool } from "ai";
 import { PeopleSearchClient, PeopleSearchError } from "peoplesearch";
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 
 const object = (properties, required = Object.keys(properties)) =>
   jsonSchema({ type: "object", properties, required, additionalProperties: false });

@@ -1,7 +1,7 @@
 {
   "name": "peoplesearch-ai-sdk",
-  "version": "2.1.0",
-  "description": "People search and work emails as AI SDK tools: find people in plain words, open a profile, find and check a work email, look up a company.",
+  "version": "2.2.0",
+  "description": "People search, 25-domain batch enrichment, hiring manager lookup, and live-verified work emails as Vercel AI SDK tools for Claude, Gemini, Perplexity, and OpenAI.",
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",
@@ -25,7 +25,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "peoplesearch": "^1.8.0"
+    "peoplesearch": "^1.8.1"
   },
   "peerDependencies": {
     "ai": ">=5.0.0"
@@ -43,7 +43,16 @@
     "recruiting",
     "sales",
     "ats",
-    "crm"
+    "crm",
+    "claude",
+    "anthropic",
+    "gemini",
+    "google-gemini",
+    "perplexity",
+    "mcp",
+    "hiring-manager",
+    "proxycurl-alternative",
+    "b2b-enrichment"
   ],
   "homepage": "https://peoplesearch.im/developers/cookbooks/vercel-ai-sdk",
   "repository": {
